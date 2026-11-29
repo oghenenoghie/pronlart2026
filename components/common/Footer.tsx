@@ -30,7 +30,17 @@ export function Footer() {
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-7 gap-y-3">
           <Link href="/about" className="font-body text-label uppercase tracking-[0.16em] text-ink/55 hover:text-ink">About</Link>
           <Link href="/contact" className="font-body text-label uppercase tracking-[0.16em] text-ink/55 hover:text-ink">Contact</Link>
-          <a href="https://www.facebook.com/share/1HqvMCmgA4/" target="_blank" rel="noopener noreferrer" className="font-body text-label uppercase tracking-[0.16em] text-ink/55 hover:text-ink">Facebook</a>
+          <a
+            href="https://www.facebook.com/share/1HqvMCmgA4/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="B-Edge Artworks on Facebook"
+            className="text-ink/55 hover:text-ink"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+              <path d="M22 12.06C22 6.505 17.523 2 12 2S2 6.505 2 12.06c0 5.02 3.657 9.184 8.438 9.94v-7.03H7.898v-2.91h2.54V9.845c0-2.507 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562v1.878h2.773l-.443 2.91h-2.33V22c4.78-.756 8.437-4.92 8.437-9.94Z" />
+            </svg>
+          </a>
         </nav>
       </div>
     </footer>
