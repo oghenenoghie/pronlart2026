@@ -18,25 +18,14 @@ export function HeroSection({ works, stats }: { works: Artwork[]; stats: HeroSta
   ].filter((figure) => figure.value > 0);
 
   return (
-    <section className="relative isolate min-h-[760px] overflow-hidden bg-gesso text-ink sm:min-h-[820px] lg:min-h-[min(900px,calc(100svh-5rem))]">
-      {works.some((work) => work.images.length > 0) && (
-        <div className="absolute inset-0 z-0">
-          <HeroSlides works={works} />
-        </div>
-      )}
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(247,243,235,0.99)_0%,rgba(247,243,235,0.96)_34%,rgba(247,243,235,0.78)_52%,rgba(247,243,235,0.12)_82%,rgba(247,243,235,0.04)_100%),linear-gradient(0deg,rgba(247,243,235,0.82)_0%,transparent_30%,rgba(247,243,235,0.08)_100%)]"
-      />
-
-      <div className="relative z-10 mx-auto flex min-h-[760px] max-w-[1600px] flex-col justify-center px-6 pb-36 pt-28 sm:min-h-[820px] sm:px-10 lg:min-h-[min(900px,calc(100svh-5rem))] lg:px-16">
+    <section className="relative bg-gesso text-ink">
+      <div className="mx-auto max-w-[1600px] px-6 pb-12 pt-16 sm:px-10 sm:pt-20 lg:px-16 lg:pt-24">
         <Reveal>
           <div className="max-w-3xl">
             <p className="font-body text-[0.68rem] uppercase tracking-[0.28em] text-ink/60 sm:text-xs">
               B-Edge Art Collections <span className="mx-3 text-gilt">/</span> Original works
             </p>
-            <h1 className="mt-8 max-w-4xl font-display text-[clamp(4rem,9vw,8.8rem)] font-medium leading-[0.86] tracking-[-0.055em] text-ink">
+            <h1 className="mt-8 max-w-4xl font-display text-[clamp(3rem,8vw,7.2rem)] font-medium leading-[0.9] tracking-[-0.045em] text-ink">
               Where art lives
               <br />
               <span className="font-normal italic text-ink/75">beyond time.</span>
@@ -63,7 +52,7 @@ export function HeroSection({ works, stats }: { works: Artwork[]; stats: HeroSta
         </Reveal>
 
         {figures.length > 0 && (
-          <dl className="absolute bottom-8 left-6 grid max-w-[32rem] grid-cols-3 gap-6 border-t border-ink/25 pt-4 sm:bottom-10 sm:left-10 sm:gap-12 lg:left-16">
+          <dl className="mt-12 grid max-w-[32rem] grid-cols-3 gap-6 border-t border-ink/15 pt-5 sm:gap-12">
             {figures.map((figure) => (
               <div key={figure.label} className="flex flex-col-reverse">
                 <dt className="mt-1 font-body text-[0.58rem] uppercase leading-5 tracking-[0.16em] text-ink/60 sm:text-[0.65rem]">
@@ -76,12 +65,18 @@ export function HeroSection({ works, stats }: { works: Artwork[]; stats: HeroSta
             ))}
           </dl>
         )}
+      </div>
 
-        <div className="absolute bottom-10 right-6 hidden items-center gap-5 font-body text-[0.62rem] uppercase tracking-[0.2em] text-ink/65 md:flex lg:right-16">
-          <span>Paintings</span><span className="text-gilt">•</span>
-          <span>Sculpture</span><span className="text-gilt">•</span>
-          <span>Bronze</span>
+      {works.some((work) => work.images.length > 0) && (
+        <div className="relative h-[72vh] min-h-[480px] w-full border-t border-ink/10 sm:h-[76vh] lg:h-[min(760px,82vh)]">
+          <HeroSlides works={works} />
         </div>
+      )}
+
+      <div className="mx-auto flex max-w-[1600px] items-center justify-end gap-5 px-6 py-6 font-body text-[0.62rem] uppercase tracking-[0.2em] text-ink/65 sm:px-10 lg:px-16">
+        <span>Paintings</span><span className="text-gilt">•</span>
+        <span>Sculpture</span><span className="text-gilt">•</span>
+        <span>Bronze</span>
       </div>
     </section>
   );
