@@ -68,8 +68,11 @@ export function HeroSection({ works, stats }: { works: Artwork[]; stats: HeroSta
       </div>
 
       {works.some((work) => work.images.length > 0) && (
-        <div className="relative h-[72vh] min-h-[480px] w-full border-t border-ink/10 sm:h-[76vh] lg:h-[min(760px,82vh)]">
-          <HeroSlides works={works} />
+        <div className="relative w-full border-t border-ink/10">
+          <HeroSlides
+            works={works}
+            imageClassName="h-[72vh] min-h-[480px] sm:h-[76vh] lg:h-[min(760px,82vh)]"
+          />
         </div>
       )}
 

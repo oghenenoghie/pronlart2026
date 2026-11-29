@@ -24,10 +24,18 @@ const SWIPE_VELOCITY = 400;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Full-bleed featured-work carousel for the home hero. Artwork is shown whole
- * on a light matte, with captions and controls overlaid at the bottom.
+ * Full-bleed featured-work carousel for the home hero band. Each artwork
+ * covers the whole image area edge to edge, with nothing over it; the caption
+ * and controls sit in a solid bar underneath, so they never cover the art.
+ * `imageClassName` sizes the image area; the caption bar adds its own height.
  */
-export function HeroSlides({ works }: { works: Artwork[] }) {
+export function HeroSlides({
+  works,
+  imageClassName = "h-[60svh] min-h-[360px]",
+}: {
+  works: Artwork[];
+  imageClassName?: string;
+}) {
   const slides = works.filter((work) => work.images.length > 0);
   const count = slides.length;
 
@@ -112,7 +120,7 @@ export function HeroSlides({ works }: { works: Artwork[] }) {
   return (
     <section
       ref={regionRef}
-      className="relative h-full min-h-[560px] w-full overflow-hidden"
+      className="relative flex w-full flex-col"
       aria-roledescription="carousel"
       aria-label="Featured works"
       onKeyDown={onKeyDown}
@@ -121,7 +129,7 @@ export function HeroSlides({ works }: { works: Artwork[] }) {
       onPointerLeave={(event) => event.pointerType === "mouse" && setHovered(false)}
     >
       <motion.div
-        className="absolute inset-0 h-full w-full"
+        className={cn("relative w-full overflow-hidden", imageClassName)}
         drag={count > 1 ? "x" : false}
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.12}
@@ -145,7 +153,7 @@ export function HeroSlides({ works }: { works: Artwork[] }) {
               dragged.current = false;
             }
           }}
-          className="group absolute inset-0 block h-full w-full overflow-hidden bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
+          className="group absolute inset-0 block h-full w-full overflow-hidden bg-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gilt"
         >
           {slides.map((work, i) => {
             const image = work.images.find((img) => img.isPrimary) ?? work.images[0];
@@ -170,7 +178,7 @@ export function HeroSlides({ works }: { works: Artwork[] }) {
                   sizes="100vw"
                   priority={i === 0}
                   draggable={false}
-                  className="select-none object-contain p-8 sm:p-12 lg:p-20"
+                  className="select-none object-cover"
                 />
               </motion.div>
             );
@@ -178,97 +186,101 @@ export function HeroSlides({ works }: { works: Artwork[] }) {
         </Link>
       </motion.div>
 
-      <div className="absolute bottom-24 right-6 left-auto z-10 min-h-[5rem] max-w-[30rem] border-b border-ink/20 pb-3 text-right sm:right-10 lg:right-16">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={active.id}
-            initial={{ opacity: 0, y: reduce ? 0 : 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduce ? 0 : -6 }}
-            transition={{ duration: reduce ? 0.15 : 0.4, ease: EASE }}
-            className="flex flex-wrap items-start justify-end gap-4"
-          >
-            <div className="min-w-0">
-              <p className="font-body text-label uppercase tracking-[0.16em] text-ink/55">
-                Featured work
-                {count > 1 && (
-                  <span className="ml-3 tabular-nums text-ink/45">
-                    {pad(index + 1)} / {pad(count)}
-                  </span>
-                )}
-              </p>
-              <p className="mt-2 font-display text-xl italic text-ink sm:text-2xl">
-                {active.title}, {active.year}
-              </p>
-              <p className="mt-1 font-body text-sm text-ink/65">{active.artist.name}</p>
-            </div>
-            <p className="max-w-[13rem] text-right font-body text-sm leading-6 text-ink/65">
-              {active.medium.name} <span aria-hidden>·</span> {active.dimensions}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      <p className="sr-only" aria-live={running ? "off" : "polite"} aria-atomic="true">
-        {count > 1
-          ? "Slide " + (index + 1) + " of " + count + ": " + active.title + " by " + active.artist.name
-          : ""}
-      </p>
-
-      {count > 1 && (
-        <div className="absolute bottom-3 right-6 left-auto z-20 flex items-center gap-5 sm:right-10 lg:right-16">
-          <ol className="flex flex-1 gap-2 sm:gap-3">
-            {slides.map((work, i) => {
-              const isActive = i === index;
-              return (
-                <li key={work.id} className="min-w-0 flex-1">
-                  <button
-                    type="button"
-                    onClick={() => go(i)}
-                    aria-label={"Show slide " + (i + 1) + " of " + count + ": " + work.title}
-                    aria-current={isActive ? "true" : undefined}
-                    className="group/dot flex min-h-11 w-full flex-col justify-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 focus-visible:ring-offset-gesso"
-                  >
-                    <span
-                      className={cn(
-                        "font-body text-[0.68rem] uppercase tabular-nums tracking-[0.14em] transition-colors duration-200",
-                        isActive ? "text-ink" : "text-ink/40 group-hover/dot:text-ink/70",
-                      )}
-                    >
-                      {pad(i + 1)}
-                    </span>
-                    <span className="relative block h-[2px] w-full overflow-hidden bg-ink/10">
-                      {isActive && (
-                        <motion.span
-                          className="absolute inset-0 origin-left bg-gilt"
-                          style={{ scaleX: timed ? progress : 1 }}
-                        />
-                      )}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className="flex shrink-0 items-center">
-            <ControlButton label="Previous work" onClick={() => go(index - 1)}>
-              <path d="M15 6l-6 6 6 6" />
-            </ControlButton>
-            {timed && (
-              <ControlButton
-                label={stopped ? "Play slideshow" : "Pause slideshow"}
-                onClick={() => setStopped((value) => !value)}
+      <div className="border-y border-ink/10 bg-gesso">
+        <div className="mx-auto max-w-[1600px] px-6 pb-2 pt-4 sm:px-10 lg:flex lg:items-end lg:justify-between lg:gap-12 lg:px-16 lg:py-4">
+          <div className="min-h-[4.5rem] lg:min-w-0 lg:flex-1">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={active.id}
+                initial={{ opacity: 0, y: reduce ? 0 : 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: reduce ? 0 : -6 }}
+                transition={{ duration: reduce ? 0.15 : 0.4, ease: EASE }}
+                className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 lg:justify-start lg:gap-x-12"
               >
-                {stopped ? <path d="M8 5.5v13l11-6.5z" /> : <path d="M9 5.5v13M15 5.5v13" />}
-              </ControlButton>
-            )}
-            <ControlButton label="Next work" onClick={() => go(index + 1)}>
-              <path d="M9 6l6 6-6 6" />
-            </ControlButton>
+                <div className="min-w-0">
+                  <p className="font-body text-label uppercase tracking-[0.16em] text-ink/55">
+                    Featured work
+                    {count > 1 && (
+                      <span className="ml-3 tabular-nums text-ink/45">
+                        {pad(index + 1)} / {pad(count)}
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-2 font-display text-xl italic text-ink sm:text-2xl">
+                    {active.title}, {active.year}
+                  </p>
+                  <p className="mt-1 font-body text-sm text-ink/65">{active.artist.name}</p>
+                </div>
+                <p className="max-w-[13rem] font-body text-sm leading-6 text-ink/65">
+                  {active.medium.name} <span aria-hidden>·</span> {active.dimensions}
+                </p>
+              </motion.div>
+            </AnimatePresence>
           </div>
+
+          <p className="sr-only" aria-live={running ? "off" : "polite"} aria-atomic="true">
+            {count > 1
+              ? "Slide " + (index + 1) + " of " + count + ": " + active.title + " by " + active.artist.name
+              : ""}
+          </p>
+
+          {count > 1 && (
+            <div className="mt-3 flex items-center gap-5 border-t border-ink/10 pt-1 lg:mt-0 lg:w-[28rem] lg:shrink-0 lg:border-t-0 lg:pt-0">
+              <ol className="flex flex-1 gap-2 sm:gap-3">
+                {slides.map((work, i) => {
+                  const isActive = i === index;
+                  return (
+                    <li key={work.id} className="min-w-0 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => go(i)}
+                        aria-label={"Show slide " + (i + 1) + " of " + count + ": " + work.title}
+                        aria-current={isActive ? "true" : undefined}
+                        className="group/dot flex min-h-11 w-full flex-col justify-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 focus-visible:ring-offset-gesso"
+                      >
+                        <span
+                          className={cn(
+                            "font-body text-[0.68rem] uppercase tabular-nums tracking-[0.14em] transition-colors duration-200",
+                            isActive ? "text-ink" : "text-ink/40 group-hover/dot:text-ink/70",
+                          )}
+                        >
+                          {pad(i + 1)}
+                        </span>
+                        <span className="relative block h-[2px] w-full overflow-hidden bg-ink/10">
+                          {isActive && (
+                            <motion.span
+                              className="absolute inset-0 origin-left bg-gilt"
+                              style={{ scaleX: timed ? progress : 1 }}
+                            />
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <div className="flex shrink-0 items-center">
+                <ControlButton label="Previous work" onClick={() => go(index - 1)}>
+                  <path d="M15 6l-6 6 6 6" />
+                </ControlButton>
+                {timed && (
+                  <ControlButton
+                    label={stopped ? "Play slideshow" : "Pause slideshow"}
+                    onClick={() => setStopped((value) => !value)}
+                  >
+                    {stopped ? <path d="M8 5.5v13l11-6.5z" /> : <path d="M9 5.5v13M15 5.5v13" />}
+                  </ControlButton>
+                )}
+                <ControlButton label="Next work" onClick={() => go(index + 1)}>
+                  <path d="M9 6l6 6-6 6" />
+                </ControlButton>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }
