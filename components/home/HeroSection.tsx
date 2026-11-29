@@ -1,248 +1,87 @@
-"use client";
-
-import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
-import { LinkButton } from "@/components/ui/button";
-import { useReducedMotion } from "@/components/motion/useReducedMotion";
+import Link from "next/link";
+import { HeroSlides } from "@/components/home/HeroSlides";
+import { CountUp } from "@/components/motion/CountUp";
+import { Reveal } from "@/components/motion/Reveal";
 import type { Artwork } from "@/types";
 
-const INTERVAL = 7000;
-
-const wordVariants = {
-  hidden: { opacity: 0, y: 32 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] as const },
-  }),
-  exit: { opacity: 0, y: -16, transition: { duration: 0.3, ease: "easeIn" as const } },
+export type HeroStats = {
+  works: number;
+  artists: number;
+  movements: number;
 };
 
-const captionVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] as const } },
-  exit: { opacity: 0, y: -10, transition: { duration: 0.3 } },
-};
-
-const eyebrowVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: 0.6, delay: 0.1 } },
-  exit: { opacity: 0, transition: { duration: 0.25 } },
-};
-
-/**
- * Cinematic multi-slide hero: crossfading, slow-Ken-Burns artwork
- * backgrounds behind a word-by-word museum-label reveal — the featured
- * catalogue standing in for the site's own signature exhibition moment.
- */
-export function HeroSection({ works }: { works: Artwork[] }) {
-  const reduce = useReducedMotion();
-  const slides = works.slice(0, 6).filter((w) => w.images.length > 0);
-
-  const [current, setCurrent] = useState(0);
-  const [progress, setProgress] = useState(0);
-
-  const next = useCallback(() => {
-    setCurrent((c) => (c + 1) % Math.max(slides.length, 1));
-    setProgress(0);
-  }, [slides.length]);
-
-  useEffect(() => {
-    if (slides.length < 2 || reduce) return;
-    const step = 100 / (INTERVAL / 50);
-    const ticker = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 100) {
-          next();
-          return 0;
-        }
-        return p + step;
-      });
-    }, 50);
-    return () => clearInterval(ticker);
-  }, [next, slides.length, reduce]);
-
-  if (slides.length === 0) {
-    return <StaticHero />;
-  }
-
-  const artwork = slides[current];
-  const primary = artwork.images.find((img) => img.isPrimary) ?? artwork.images[0];
+export function HeroSection({ works, stats }: { works: Artwork[]; stats: HeroStats }) {
+  const figures = [
+    { value: stats.works, label: "Original works" },
+    { value: stats.artists, label: "Artists" },
+    { value: stats.movements, label: "Art movements" },
+  ].filter((figure) => figure.value > 0);
 
   return (
-    <section className="relative flex h-screen min-h-[640px] flex-col items-center justify-center overflow-hidden border-b border-line">
-      {/* Background crossfade + Ken Burns */}
-      <AnimatePresence mode="sync">
-        <motion.div
-          key={`bg-${artwork.id}`}
-          className="absolute inset-0"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease: "easeInOut" }}
-        >
-          <motion.div
-            className="absolute inset-0"
-            initial={{ scale: reduce ? 1 : 1.08 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: INTERVAL / 1000 + 1.5, ease: "linear" }}
-          >
-            <Image
-              src={primary.path}
-              alt={primary.alt}
-              fill
-              sizes="100vw"
-              priority={current === 0}
-              quality={85}
-              className="object-cover"
-            />
-          </motion.div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Slide content */}
-      <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={`ey-${artwork.id}`}
-            variants={eyebrowVariants}
-            initial="hidden"
-            animate="show"
-            exit="exit"
-            className="font-body text-label uppercase text-gilt"
-          >
-            {artwork.artist.name}
-          </motion.p>
-        </AnimatePresence>
-
-        <AnimatePresence mode="wait">
-          <h1
-            key={`hl-${artwork.id}`}
-            className="mt-6 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 font-display text-display-xl italic text-gesso"
-          >
-            {artwork.title.split(" ").map((word, i) => (
-              <motion.span
-                key={`${word}-${i}`}
-                custom={i}
-                variants={wordVariants}
-                initial="hidden"
-                animate="show"
-                exit="exit"
-                className="inline-block"
-              >
-                {word}
-              </motion.span>
-            ))}
-          </h1>
-        </AnimatePresence>
-
-        <motion.div
-          key={`rule-${artwork.id}`}
-          className="mx-auto mt-8 h-px w-16 bg-gilt"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        />
-
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={`cap-${artwork.id}`}
-            variants={captionVariants}
-            initial="hidden"
-            animate="show"
-            exit="exit"
-            className="mx-auto mt-6 max-w-md font-body text-sm text-ash"
-          >
-            {artwork.movement.name} · {artwork.medium.name} · {artwork.year}
-          </motion.p>
-        </AnimatePresence>
-
-        <motion.div
-          key={`cta-${artwork.id}`}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0, transition: { delay: 0.65, duration: 0.6 } }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-6"
-        >
-          <LinkButton href={`/artworks/${artwork.slug}`}>View this work</LinkButton>
-          <LinkButton href="/gallery" variant="ghost">
-            Enter the gallery
-          </LinkButton>
-        </motion.div>
-      </div>
-
-      {slides.length > 1 && (
-        <>
-          {/* Slide indicators */}
-          <div className="absolute bottom-20 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3">
-            {slides.map((s, i) => (
-              <button
-                key={s.id}
-                onClick={() => {
-                  setCurrent(i);
-                  setProgress(0);
-                }}
-                aria-label={`Go to slide ${i + 1}`}
-                className="flex items-center justify-center"
-              >
-                <span
-                  className={`block rounded-full transition-all duration-500 ${
-                    i === current ? "h-1 w-8 bg-gilt" : "h-1.5 w-1.5 bg-gesso/30 hover:bg-gesso/60"
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
-
-          {/* Auto-advance progress bar */}
-          <div className="absolute inset-x-0 bottom-0 z-10 h-px bg-line">
-            <motion.div className="h-full origin-left bg-gilt" style={{ scaleX: progress / 100 }} />
-          </div>
-
-          {/* Slide counter */}
-          <div className="absolute bottom-20 right-6 z-10 font-body text-xs text-ash sm:right-16">
-            <span className="text-gilt">{String(current + 1).padStart(2, "0")}</span>
-            <span className="mx-1">/</span>
-            <span>{String(slides.length).padStart(2, "0")}</span>
-          </div>
-        </>
+    <section className="relative isolate min-h-[760px] overflow-hidden bg-gesso text-ink sm:min-h-[820px] lg:min-h-[min(900px,calc(100svh-5rem))]">
+      {works.some((work) => work.images.length > 0) && (
+        <div className="absolute inset-0 z-0">
+          <HeroSlides works={works} />
+        </div>
       )}
 
-      {/* Scroll cue */}
-      <motion.div
-        className="absolute bottom-8 left-6 z-10 flex flex-col items-center gap-3 sm:left-16"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
-      >
-        <span className="font-body text-[10px] uppercase tracking-[0.3em] text-ash [writing-mode:vertical-lr]">
-          Scroll
-        </span>
-        <motion.div
-          className="h-12 w-px bg-gradient-to-b from-gilt/60 to-transparent"
-          animate={reduce ? undefined : { opacity: [1, 0.3, 1] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        />
-      </motion.div>
-    </section>
-  );
-}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(247,243,235,0.99)_0%,rgba(247,243,235,0.96)_34%,rgba(247,243,235,0.78)_52%,rgba(247,243,235,0.12)_82%,rgba(247,243,235,0.04)_100%),linear-gradient(0deg,rgba(247,243,235,0.82)_0%,transparent_30%,rgba(247,243,235,0.08)_100%)]"
+      />
 
-/** Fallback for an empty catalogue — no images to build a slide carousel from. */
-function StaticHero() {
-  return (
-    <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center gap-6 px-6 text-center">
-      <p className="font-body text-label uppercase tracking-[0.18em] text-ash">B-Edge Artworks</p>
-      <h1 className="mt-4 font-display text-display-lg italic text-gesso">A gallery, built to be walked.</h1>
-      <p className="mt-6 font-body text-lede text-ash">
-        Original paintings, sculpture and bronze — browse by movement, buy or enquire, and explore the archive.
-      </p>
-      <div className="mx-auto mt-10 h-px w-24 bg-gilt/40" />
-      <div className="mt-10 flex items-center justify-center gap-6">
-        <LinkButton href="/gallery">Enter the gallery</LinkButton>
-        <LinkButton href="/movements" variant="ghost">
-          Explore movements
-        </LinkButton>
+      <div className="relative z-10 mx-auto flex min-h-[760px] max-w-[1600px] flex-col justify-center px-6 pb-36 pt-28 sm:min-h-[820px] sm:px-10 lg:min-h-[min(900px,calc(100svh-5rem))] lg:px-16">
+        <Reveal>
+          <div className="max-w-3xl">
+            <p className="font-body text-[0.68rem] uppercase tracking-[0.28em] text-ink/60 sm:text-xs">
+              B-Edge Art Collections <span className="mx-3 text-gilt">/</span> Original works
+            </p>
+            <h1 className="mt-8 max-w-4xl font-display text-[clamp(4rem,9vw,8.8rem)] font-medium leading-[0.86] tracking-[-0.055em] text-ink">
+              Where art lives
+              <br />
+              <span className="font-normal italic text-ink/75">beyond time.</span>
+            </h1>
+            <p className="mt-8 max-w-xl font-body text-base leading-8 text-ink/75 sm:text-lg">
+              Discover original paintings, sculpture and bronze from a considered collection
+              of artists and art movements.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-5">
+              <Link
+                href="/gallery"
+                className="inline-flex min-h-14 items-center justify-center bg-ink px-8 py-4 font-body text-[0.68rem] uppercase tracking-[0.18em] text-gesso transition-colors hover:bg-gilt hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 focus-visible:ring-offset-gesso"
+              >
+                Explore the collection <span aria-hidden className="ml-5 text-lg">↗</span>
+              </Link>
+              <Link
+                href="/artists"
+                className="inline-flex min-h-14 items-center border-b border-ink/45 px-1 py-3 font-body text-[0.68rem] uppercase tracking-[0.18em] text-ink transition-colors hover:border-gilt hover:text-ink/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
+              >
+                Meet the artists
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+
+        {figures.length > 0 && (
+          <dl className="absolute bottom-8 left-6 grid max-w-[32rem] grid-cols-3 gap-6 border-t border-ink/25 pt-4 sm:bottom-10 sm:left-10 sm:gap-12 lg:left-16">
+            {figures.map((figure) => (
+              <div key={figure.label} className="flex flex-col-reverse">
+                <dt className="mt-1 font-body text-[0.58rem] uppercase leading-5 tracking-[0.16em] text-ink/60 sm:text-[0.65rem]">
+                  {figure.label}
+                </dt>
+                <dd className="font-display text-2xl italic text-ink sm:text-3xl">
+                  <CountUp value={figure.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div className="absolute bottom-10 right-6 hidden items-center gap-5 font-body text-[0.62rem] uppercase tracking-[0.2em] text-ink/65 md:flex lg:right-16">
+          <span>Paintings</span><span className="text-gilt">•</span>
+          <span>Sculpture</span><span className="text-gilt">•</span>
+          <span>Bronze</span>
+        </div>
       </div>
     </section>
   );

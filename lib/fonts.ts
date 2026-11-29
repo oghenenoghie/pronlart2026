@@ -15,9 +15,9 @@ export const inter = Inter({
   display: "swap",
 });
 
+/** Light display numerals for the seasonal welcome splash (one weight only). */
 export const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-quiet",
-  weight: ["300", "400"],
+  weight: ["300"],
   display: "swap",
 });
