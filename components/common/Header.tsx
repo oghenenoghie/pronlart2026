@@ -15,6 +15,9 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
+const LEFT_NAV = NAV.slice(0, 3);
+const RIGHT_NAV = NAV.slice(3);
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -43,6 +46,40 @@ export function Header() {
 
   const overHero = isHome && !pastHero && !open;
 
+  const isActive = (href: string) => pathname === href || pathname?.startsWith(href + "/");
+
+  const brand = (
+    <Link href="/" className="flex min-h-11 items-center gap-3" aria-label="B-Edge Artworks home">
+      <Logo className="h-9 w-9 shrink-0" />
+      <span className="whitespace-nowrap font-display text-lg italic tracking-[-0.02em]">B-Edge Artworks</span>
+    </Link>
+  );
+
+  const navItem = (item: (typeof NAV)[number]) => {
+    const active = isActive(item.href);
+    return (
+      <li key={item.href}>
+        <Link
+          href={item.href}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "relative flex min-h-11 items-center whitespace-nowrap font-body text-[0.68rem] uppercase tracking-[0.16em] transition-colors",
+            overHero
+              ? "text-gesso/85 hover:text-gesso"
+              : active
+                ? "text-ink"
+                : "text-ink/55 hover:text-ink",
+            active && "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gilt",
+            item.href === "/sell" &&
+              cn("border px-4 hover:border-gilt", overHero ? "border-gesso/40" : "border-ink/20"),
+          )}
+        >
+          {item.label}
+        </Link>
+      </li>
+    );
+  };
+
   return (
     <header
       className={cn(
@@ -53,71 +90,51 @@ export function Header() {
           : "border-ink/10 bg-gesso/95 text-ink backdrop-blur-sm",
       )}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-10">
-        <Link href="/" className="flex min-h-11 items-center gap-3" aria-label="B-Edge Artworks home">
-          <Logo className="h-9 w-9 shrink-0" />
-          <span className="font-display text-lg italic tracking-[-0.02em]">B-Edge Artworks</span>
-        </Link>
-
-        <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
-          {NAV.map((item) => {
-            const active = pathname === item.href || pathname?.startsWith(item.href + "/");
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex min-h-11 items-center font-body text-[0.68rem] uppercase tracking-[0.16em] transition-colors",
-                  overHero
-                    ? "text-gesso/85 hover:text-gesso"
-                    : active
-                      ? "text-ink"
-                      : "text-ink/55 hover:text-ink",
-                  active && "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gilt",
-                  item.href === "/sell" &&
-                    cn("border px-4 hover:border-gilt", overHero ? "border-gesso/40" : "border-ink/20"),
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+      <div className="mx-auto max-w-7xl px-6 py-4 md:px-10">
+        {/* Wide screens: the links split either side of the centred logo. */}
+        <nav aria-label="Main navigation" className="hidden grid-cols-[1fr_auto_1fr] items-center gap-8 lg:grid">
+          <ul className="flex items-center gap-7 justify-self-start xl:gap-10">{LEFT_NAV.map(navItem)}</ul>
+          {brand}
+          <ul className="flex items-center gap-7 justify-self-end xl:gap-10">{RIGHT_NAV.map(navItem)}</ul>
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          aria-label={open ? "Close menu" : "Open menu"}
-          className={cn(
-            "flex h-11 w-11 items-center justify-center border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 md:hidden",
-            overHero
-              ? "border-gesso/40 text-gesso focus-visible:ring-offset-ink"
-              : "border-ink/20 text-ink focus-visible:ring-offset-gesso",
-          )}
-        >
-          <span className="relative block h-3 w-4" aria-hidden>
-            <span className={cn("absolute left-0 top-0 h-px w-4 bg-current transition-transform", open && "translate-y-[6px] rotate-45")} />
-            <span className={cn("absolute left-0 top-1.5 h-px w-4 bg-current transition-opacity", open && "opacity-0")} />
-            <span className={cn("absolute left-0 top-3 h-px w-4 bg-current transition-transform", open && "-translate-y-[6px] -rotate-45")} />
-          </span>
-        </button>
+        {/* Narrower screens: logo on the left, menu button on the right. */}
+        <div className="flex items-center justify-between lg:hidden">
+          {brand}
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className={cn(
+              "flex h-11 w-11 items-center justify-center border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2",
+              overHero
+                ? "border-gesso/40 text-gesso focus-visible:ring-offset-ink"
+                : "border-ink/20 text-ink focus-visible:ring-offset-gesso",
+            )}
+          >
+            <span className="relative block h-3 w-4" aria-hidden>
+              <span className={cn("absolute left-0 top-0 h-px w-4 bg-current transition-transform", open && "translate-y-[6px] rotate-45")} />
+              <span className={cn("absolute left-0 top-1.5 h-px w-4 bg-current transition-opacity", open && "opacity-0")} />
+              <span className={cn("absolute left-0 top-3 h-px w-4 bg-current transition-transform", open && "-translate-y-[6px] -rotate-45")} />
+            </span>
+          </button>
+        </div>
       </div>
 
       <nav
         id="mobile-nav"
         aria-label="Mobile navigation"
         className={cn(
-          "grid overflow-hidden border-t border-ink/10 transition-[grid-template-rows] duration-300 ease-out md:hidden",
+          "grid overflow-hidden border-t border-ink/10 transition-[grid-template-rows] duration-300 ease-out lg:hidden",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr] border-t-0",
         )}
       >
         <div className="min-h-0">
           <ul className="flex flex-col divide-y divide-ink/10 px-6">
             {NAV.map((item) => {
-              const active = pathname === item.href || pathname?.startsWith(item.href + "/");
+              const active = isActive(item.href);
               return (
                 <li key={item.href}>
                   <Link
