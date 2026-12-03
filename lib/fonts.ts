@@ -15,9 +15,13 @@ export const inter = Inter({
   display: "swap",
 });
 
-/** Light display numerals for the seasonal welcome splash (one weight only). */
+/**
+ * Quiet display: light numerals on the seasonal welcome splash, and the
+ * oversized engraved-caps headline over the home hero slider.
+ */
 export const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300"],
+  variable: "--font-quiet",
+  weight: ["300", "400", "500"],
   display: "swap",
 });

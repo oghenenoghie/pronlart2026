@@ -45,12 +45,6 @@ export default async function Home() {
     }
   }
 
-  const stats = {
-    works: artworks.length,
-    artists: artistMap.size,
-    movements: movements.length,
-  };
-
   const artists = Array.from(artistMap.values())
     .sort((a, b) => b.artworkCount - a.artworkCount)
     .slice(0, 3);
@@ -71,7 +65,7 @@ export default async function Home() {
 
   return (
     <main className="bg-gesso text-ink">
-      <HeroSection works={heroWorks} stats={stats} />
+      <HeroSection works={heroWorks} />
       <SelectedWorks works={artworks} heroIds={heroIds} />
       <MovementsTeaser movements={populatedMovements} artworks={artworks} />
       <ArtistsTeaser artists={artists} />
