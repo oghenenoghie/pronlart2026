@@ -144,58 +144,42 @@ export function HeroSection({ works }: { works: Artwork[] }) {
                   className="select-none object-cover"
                 />
                 <div className="absolute inset-0 bg-ink/60" />
+                <div className="absolute inset-0 flex items-center px-6 pb-12 pt-28 sm:px-10 lg:px-16">
+                  <div className="w-full max-w-3xl text-left">
+                    <p className="font-body text-label uppercase tracking-[0.2em] text-gesso/75">
+                      {active.artist.name} <span className="mx-2 text-gilt">/</span>
+                      {active.medium.name} <span className="mx-2 text-gilt">/</span>
+                      {active.year}
+                    </p>
+                    <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.8rem,7vw,6.5rem)] font-medium leading-[0.98] tracking-[-0.025em] text-gesso">
+                      {active.title}
+                    </h1>
+                    <p className="mt-7 max-w-xl font-body text-base leading-8 text-gesso/85 sm:text-lg">
+                      {active.description || `Discover this original work by ${active.artist.name}, part of the B-Edge collection.`}
+                    </p>
+                    <div className="mt-9 flex flex-wrap items-center gap-5">
+                      <Link
+                        href={`/artworks/${active.slug}`}
+                        className="inline-flex min-h-12 items-center justify-center border border-gesso/80 px-7 py-3 font-body text-label uppercase tracking-[0.16em] text-gesso transition-colors duration-300 hover:border-gesso hover:bg-gesso hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+                      >
+                        Explore this artwork <span aria-hidden className="ml-4 text-lg">↗</span>
+                      </Link>
+                      <Link
+                        href="/gallery"
+                        className="inline-flex min-h-12 items-center border-b border-gesso/50 font-body text-label uppercase tracking-[0.16em] text-gesso/85 transition-colors hover:border-gesso hover:text-gesso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
+                      >
+                        View the collection
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               </motion.div>
             );
           })()}
         </AnimatePresence>
-        {!active && <div className="absolute inset-0 bg-ink" />}
-      </div>
-
-      <div className="relative z-10 flex flex-1 items-center px-6 pb-12 pt-28 sm:px-10 lg:px-16">
-        <AnimatePresence mode="wait" initial={false}>
-          {active ? (
-            <motion.div
-              key={active.id}
-              className="w-full max-w-3xl text-left"
-              initial={{ opacity: 0, x: reduce ? 0 : 42 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: reduce ? 0 : -42 }}
-              transition={{ duration: reduce ? 0.2 : 0.7, ease: EASE }}
-            >
-              <p className="font-body text-label uppercase tracking-[0.2em] text-gesso/75">
-                {active.artist.name} <span className="mx-2 text-gilt">/</span>
-                {active.medium.name} <span className="mx-2 text-gilt">/</span>
-                {active.year}
-              </p>
-              <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.8rem,7vw,6.5rem)] font-medium leading-[0.98] tracking-[-0.025em] text-gesso">
-                {active.title}
-              </h1>
-              <p className="mt-7 max-w-xl font-body text-base leading-8 text-gesso/85 sm:text-lg">
-                {active.description || `Discover this original work by ${active.artist.name}, part of the B-Edge collection.`}
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-5">
-                <Link
-                  href={`/artworks/${active.slug}`}
-                  className="inline-flex min-h-12 items-center justify-center border border-gesso/80 px-7 py-3 font-body text-label uppercase tracking-[0.16em] text-gesso transition-colors duration-300 hover:border-gesso hover:bg-gesso hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-                >
-                  Explore this artwork <span aria-hidden className="ml-4 text-lg">↗</span>
-                </Link>
-                <Link
-                  href="/gallery"
-                  className="inline-flex min-h-12 items-center border-b border-gesso/50 font-body text-label uppercase tracking-[0.16em] text-gesso/85 transition-colors hover:border-gesso hover:text-gesso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
-                >
-                  View the collection
-                </Link>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="empty-hero"
-              className="max-w-3xl text-left"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6 }}
-            >
+        {!active && (
+          <div className="absolute inset-0 flex items-center bg-ink px-6 pt-20 sm:px-10 lg:px-16">
+            <div className="max-w-3xl text-left">
               <p className="font-body text-label uppercase tracking-[0.2em] text-gesso/70">
                 B-Edge Artworks
               </p>
@@ -211,9 +195,9 @@ export function HeroSection({ works }: { works: Artwork[] }) {
               >
                 Discover the collection <span aria-hidden className="ml-4 text-lg">↗</span>
               </Link>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="relative z-10 flex min-h-14 items-center justify-between gap-5 px-6 pb-6 sm:px-10 sm:pb-8 lg:px-16">
