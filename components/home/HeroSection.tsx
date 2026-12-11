@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   animate,
+  AnimatePresence,
   motion,
   useInView,
   useMotionValue,
@@ -20,16 +21,9 @@ const SWIPE_DISTANCE = 50;
 
 const FACEBOOK_URL = "https://www.facebook.com/share/1HqvMCmgA4/";
 
-/**
- * The home page's opening screen: a full-viewport slideshow of the featured
- * artworks' images (uploaded through the admin), dimmed by a flat ink tint,
- * with the headline, one line of copy and a single call to action centred
- * over it. The header floats transparently above it (see Header).
- */
 export function HeroSection({ works }: { works: Artwork[] }) {
   const slides = works.filter((work) => work.images.length > 0);
   const count = slides.length;
-
   const reduce = useReducedMotion();
   const regionRef = useRef<HTMLElement>(null);
   const inView = useInView(regionRef, { amount: 0.3 });
@@ -37,7 +31,6 @@ export function HeroSection({ works }: { works: Artwork[] }) {
   const [index, setIndex] = useState(0);
   const [stopped, setStopped] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
-
   const progress = useMotionValue(0);
   const controls = useRef<AnimationPlaybackControls | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -71,7 +64,7 @@ export function HeroSection({ works }: { works: Artwork[] }) {
     const timer = animate(progress, 1, {
       duration: SLIDE_SECONDS,
       ease: "linear",
-      onComplete: () => setIndex((i) => (i + 1) % count),
+      onComplete: () => setIndex((current) => (current + 1) % count),
     });
     controls.current = timer;
     if (!runningRef.current) timer.pause();
@@ -92,7 +85,6 @@ export function HeroSection({ works }: { works: Artwork[] }) {
     }
   }
 
-  // Keyboard users get a still slideshow while they are inside it.
   function onFocus(event: React.FocusEvent) {
     if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) {
       setStopped(true);
@@ -113,17 +105,12 @@ export function HeroSection({ works }: { works: Artwork[] }) {
   }
 
   const active = count > 0 ? slides[Math.min(index, count - 1)] : undefined;
-  const rise = (delay: number) => ({
-    initial: { opacity: 0, y: reduce ? 0 : 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.9, delay, ease: EASE },
-  });
 
   return (
     <section
       ref={regionRef}
       aria-roledescription={count > 1 ? "carousel" : undefined}
-      aria-label="Welcome to B-Edge Artworks"
+      aria-label="Featured artworks"
       onKeyDown={onKeyDown}
       onFocus={onFocus}
       onPointerDown={onPointerDown}
@@ -131,70 +118,117 @@ export function HeroSection({ works }: { works: Artwork[] }) {
       onPointerCancel={() => {
         touchStartX.current = null;
       }}
-      className="relative isolate flex h-[100svh] min-h-[560px] w-full flex-col overflow-hidden bg-ink text-gesso"
+      className="relative isolate flex h-[100svh] min-h-[600px] w-full flex-col overflow-hidden bg-ink text-gesso"
       style={{ touchAction: "pan-y" }}
     >
-      <div className="absolute inset-0 -z-10" aria-hidden={count === 0}>
-        {slides.map((work, i) => {
-          const image = work.images.find((img) => img.isPrimary) ?? work.images[0];
-          const isActive = i === index;
-          return (
+      <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden={count === 0}>
+        <AnimatePresence initial={false} mode="sync">
+          {active && (() => {
+            const image = active.images.find((item) => item.isPrimary) ?? active.images[0];
+            return (
+              <motion.div
+                key={active.id}
+                className="absolute inset-0"
+                initial={{ opacity: 0, x: reduce ? 0 : 56, scale: reduce ? 1 : 1.025 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: reduce ? 0 : -56, scale: reduce ? 1 : 0.99 }}
+                transition={{ duration: reduce ? 0.2 : 0.85, ease: EASE }}
+              >
+                <Image
+                  src={image.path}
+                  alt={image.alt}
+                  fill
+                  sizes="100vw"
+                  priority={index === 0}
+                  draggable={false}
+                  className="select-none object-cover"
+                />
+                <div className="absolute inset-0 bg-ink/60" />
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>
+        {!active && <div className="absolute inset-0 bg-ink" />}
+      </div>
+
+      <div className="relative z-10 flex flex-1 items-center px-6 pb-12 pt-28 sm:px-10 lg:px-16">
+        <AnimatePresence mode="wait" initial={false}>
+          {active ? (
             <motion.div
-              key={work.id}
-              aria-hidden={!isActive}
-              className="absolute inset-0"
-              initial={false}
-              animate={
-                isActive ? { opacity: 1, scale: 1 } : { opacity: 0, scale: reduce ? 1 : 1.06 }
-              }
-              transition={{ duration: reduce ? 0.2 : 1.4, ease: EASE }}
+              key={active.id}
+              className="w-full max-w-3xl text-left"
+              initial={{ opacity: 0, x: reduce ? 0 : 42 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: reduce ? 0 : -42 }}
+              transition={{ duration: reduce ? 0.2 : 0.7, ease: EASE }}
             >
-              <Image
-                src={image.path}
-                alt={isActive ? image.alt : ""}
-                fill
-                sizes="100vw"
-                priority={i === 0}
-                draggable={false}
-                className="select-none object-cover"
-              />
+              <p className="font-body text-label uppercase tracking-[0.2em] text-gesso/75">
+                {active.artist.name} <span className="mx-2 text-gilt">/</span>
+                {active.medium.name} <span className="mx-2 text-gilt">/</span>
+                {active.year}
+              </p>
+              <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.8rem,7vw,6.5rem)] font-medium leading-[0.98] tracking-[-0.025em] text-gesso">
+                {active.title}
+              </h1>
+              <p className="mt-7 max-w-xl font-body text-base leading-8 text-gesso/85 sm:text-lg">
+                {active.description || `Discover this original work by ${active.artist.name}, part of the B-Edge collection.`}
+              </p>
+              <div className="mt-9 flex flex-wrap items-center gap-5">
+                <Link
+                  href={`/artworks/${active.slug}`}
+                  className="inline-flex min-h-12 items-center justify-center border border-gesso/80 px-7 py-3 font-body text-label uppercase tracking-[0.16em] text-gesso transition-colors duration-300 hover:border-gesso hover:bg-gesso hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+                >
+                  Explore this artwork <span aria-hidden className="ml-4 text-lg">↗</span>
+                </Link>
+                <Link
+                  href="/gallery"
+                  className="inline-flex min-h-12 items-center border-b border-gesso/50 font-body text-label uppercase tracking-[0.16em] text-gesso/85 transition-colors hover:border-gesso hover:text-gesso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
+                >
+                  View the collection
+                </Link>
+              </div>
             </motion.div>
-          );
-        })}
-        {/* A flat tint, not a gradient: it keeps the white type legible on any artwork. */}
-        <div className="absolute inset-0 bg-ink/55" />
+          ) : (
+            <motion.div
+              key="empty-hero"
+              className="max-w-3xl text-left"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6 }}
+            >
+              <p className="font-body text-label uppercase tracking-[0.2em] text-gesso/70">
+                B-Edge Artworks
+              </p>
+              <h1 className="mt-6 font-quiet text-[clamp(2.8rem,7vw,6.5rem)] leading-[0.98] text-gesso">
+                Where art lives beyond time.
+              </h1>
+              <p className="mt-7 max-w-xl font-body text-lg leading-8 text-gesso/85">
+                A curated gallery of original paintings, sculpture and works that tell a story.
+              </p>
+              <Link
+                href="/gallery"
+                className="mt-9 inline-flex min-h-12 items-center border border-gesso/80 px-7 py-3 font-body text-label uppercase tracking-[0.16em] text-gesso transition-colors hover:bg-gesso hover:text-ink"
+              >
+                Discover the collection <span aria-hidden className="ml-4 text-lg">↗</span>
+              </Link>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center px-6 pb-10 pt-24 text-center">
-        <motion.h1
-          {...rise(0.1)}
-          className="font-quiet text-[clamp(2.3rem,7vw,6.75rem)] font-medium uppercase leading-[0.95] tracking-[0.01em] text-gesso"
-        >
-          Where art lives
-          <br />
-          beyond time
-        </motion.h1>
-        <motion.p
-          {...rise(0.3)}
-          className="mt-7 max-w-[25rem] font-body text-base leading-relaxed text-gesso/90 sm:text-lg"
-        >
-          A gallery where imagination, emotion, and stories come alive through every artwork.
-        </motion.p>
-        <motion.div {...rise(0.45)} className="mt-9">
-          <Link
-            href="/gallery"
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-gesso/80 px-7 py-3 font-body text-base font-medium text-gesso transition-colors duration-300 hover:border-gesso hover:bg-gesso hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-          >
-            Discover the Art
-          </Link>
-        </motion.div>
-      </div>
-
-      <div className="flex min-h-11 items-center justify-between gap-6 px-6 pb-6 sm:px-10 sm:pb-8 lg:px-16">
-        <div className="flex items-center gap-2">
+      <div className="relative z-10 flex min-h-14 items-center justify-between gap-5 px-6 pb-6 sm:px-10 sm:pb-8 lg:px-16">
+        <div className="flex items-center gap-3">
           {count > 1 && (
             <>
-              <ol className="flex items-center gap-2" aria-label="Slides">
+              <button
+                type="button"
+                onClick={() => go(index - 1)}
+                aria-label="Previous artwork"
+                className="flex h-11 w-11 items-center justify-center border border-gesso/35 text-xl text-gesso transition-colors hover:border-gesso hover:bg-gesso/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
+              >
+                <span aria-hidden>←</span>
+              </button>
+              <ol className="flex items-center gap-2" aria-label="Featured artwork slides">
                 {slides.map((work, i) => {
                   const isActive = i === index;
                   return (
@@ -202,7 +236,7 @@ export function HeroSection({ works }: { works: Artwork[] }) {
                       <button
                         type="button"
                         onClick={() => go(i)}
-                        aria-label={"Show slide " + (i + 1) + " of " + count + ": " + work.title}
+                        aria-label={`Show slide ${i + 1} of ${count}: ${work.title}`}
                         aria-current={isActive ? "true" : undefined}
                         className="group flex h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
                       >
@@ -224,29 +258,28 @@ export function HeroSection({ works }: { works: Artwork[] }) {
                   );
                 })}
               </ol>
+              <button
+                type="button"
+                onClick={() => go(index + 1)}
+                aria-label="Next artwork"
+                className="flex h-11 w-11 items-center justify-center border border-gesso/35 text-xl text-gesso transition-colors hover:border-gesso hover:bg-gesso/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
+              >
+                <span aria-hidden>→</span>
+              </button>
               {timed && (
                 <button
                   type="button"
                   onClick={() => setStopped((value) => !value)}
                   aria-label={stopped ? "Play slideshow" : "Pause slideshow"}
-                  className="flex h-11 w-11 items-center justify-center text-gesso/70 transition-colors hover:text-gesso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
+                  className="flex h-11 w-11 items-center justify-center text-gesso/75 transition-colors hover:text-gesso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gilt"
                 >
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5"
-                    fill={stopped ? "currentColor" : "none"}
-                    stroke="currentColor"
-                    strokeWidth={1.75}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill={stopped ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
                     {stopped ? <path d="M8 5.5v13l11-6.5z" /> : <path d="M9 5.5v13M15 5.5v13" />}
                   </svg>
                 </button>
               )}
               <p className="sr-only" aria-live={running ? "off" : "polite"} aria-atomic="true">
-                {active ? "Slide " + (index + 1) + " of " + count + ": " + active.title : ""}
+                {active ? `Slide ${index + 1} of ${count}: ${active.title}` : ""}
               </p>
             </>
           )}
