@@ -3,7 +3,8 @@ import { MediumForm } from "@/components/admin/MediumForm";
 import { getMediumById } from "@/lib/data";
 import { updateMedium } from "../../actions";
 
-export default async function EditMediumPage({ params }: { params: { id: string } }) {
+export default async function EditMediumPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const medium = await getMediumById(params.id);
   if (!medium) notFound();
 

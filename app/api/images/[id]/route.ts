@@ -4,7 +4,8 @@ import { sql } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 /** Serves image bytes stored directly in Neon Postgres. Rows are immutable — every upload gets a new id — so the response can be cached forever. */
-export async function GET(_request: Request, { params }: { params: { id: string } }): Promise<Response> {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }): Promise<Response> {
+  const params = await props.params;
   const rows = (await sql`
     select data, content_type from images where id = ${params.id}
   `) as unknown as { data: Buffer; content_type: string }[];

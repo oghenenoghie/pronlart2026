@@ -10,7 +10,8 @@ import { getMovement, listArtworks } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const movement = await getMovement(params.slug);
   if (!movement) return {};
   return {
@@ -21,7 +22,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function MovementPage({ params }: { params: { slug: string } }) {
+export default async function MovementPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const movement = await getMovement(params.slug);
   if (!movement) notFound();
 

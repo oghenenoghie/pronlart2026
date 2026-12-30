@@ -1,3 +1,9 @@
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 /**
  * Every <Image> source in this app is same-origin (/api/images/{id}, backed
  * by Neon Postgres — see that route, which already sets an immutable
@@ -11,6 +17,10 @@
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   images: {
     unoptimized: true,
   },

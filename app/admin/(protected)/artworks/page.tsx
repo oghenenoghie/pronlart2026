@@ -26,11 +26,12 @@ function isArtworkStatus(value: string | undefined): value is ArtworkStatus {
   return value === "available" || value === "reserved" || value === "sold";
 }
 
-export default async function AdminArtworksPage({
-  searchParams,
-}: {
-  searchParams: { status?: string };
-}) {
+export default async function AdminArtworksPage(
+  props: {
+    searchParams: Promise<{ status?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const status = isArtworkStatus(searchParams.status) ? searchParams.status : undefined;
   const artworks = await listArtworks({ status, sort: "newest" });
 

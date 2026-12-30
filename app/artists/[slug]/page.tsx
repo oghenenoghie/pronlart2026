@@ -10,13 +10,15 @@ import { getArtist, listArtworks } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const artist = await getArtist(params.slug);
   if (!artist) return {};
   return { title: artist.name, description: artist.statement ?? artist.bio };
 }
 
-export default async function ArtistPage({ params }: { params: { slug: string } }) {
+export default async function ArtistPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const artist = await getArtist(params.slug);
   if (!artist) notFound();
 
