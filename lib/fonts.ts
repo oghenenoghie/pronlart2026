@@ -1,17 +1,19 @@
-import { Playfair_Display, Inter, Cormorant_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 
-export const playfair = Playfair_Display({
-  subsets: ["latin"],
+// Kept in the repository: builds failed at random when Google Fonts returned addresses Next.js 15 cannot read.
+export const playfair = localFont({
+  src: [
+    { path: "./fonts/playfair-display-latin-wght-normal.woff2", style: "normal", weight: "400 900" },
+    { path: "./fonts/playfair-display-latin-wght-italic.woff2", style: "italic", weight: "400 900" },
+  ],
   variable: "--font-display",
-  weight: ["500", "700", "800"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
-export const inter = Inter({
-  subsets: ["latin"],
+export const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
   variable: "--font-body",
-  weight: ["400", "500", "600"],
+  weight: "100 900",
   display: "swap",
 });
 
@@ -19,9 +21,9 @@ export const inter = Inter({
  * Quiet display: light numerals on the seasonal welcome splash, and the
  * oversized engraved-caps headline over the home hero slider.
  */
-export const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
+export const cormorant = localFont({
+  src: "./fonts/cormorant-garamond-latin-wght-normal.woff2",
   variable: "--font-quiet",
-  weight: ["300", "400", "500"],
+  weight: "300 700",
   display: "swap",
 });

@@ -5,7 +5,8 @@ export const metadata: Metadata = {
   title: "Admin sign in",
 };
 
-export default function AdminLoginPage({ searchParams }: { searchParams: { error?: string } }) {
+export default async function AdminLoginPage(props: { searchParams: Promise<{ error?: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <main className="flex min-h-screen items-center bg-gesso px-5 py-12 text-ink sm:px-8">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1fr_0.82fr] lg:gap-20">

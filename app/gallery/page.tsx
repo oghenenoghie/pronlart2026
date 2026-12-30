@@ -16,11 +16,12 @@ export const metadata: Metadata = {
   description: "Browse original paintings, sculpture and bronze — filter by movement and availability.",
 };
 
-export default async function GalleryPage({
-  searchParams,
-}: {
-  searchParams: { movement?: string; status?: ArtworkFilters["status"]; sort?: ArtworkFilters["sort"] };
-}) {
+export default async function GalleryPage(
+  props: {
+    searchParams: Promise<{ movement?: string; status?: ArtworkFilters["status"]; sort?: ArtworkFilters["sort"] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const [artworks, movements] = await Promise.all([
     listArtworks({
       movement: searchParams.movement,

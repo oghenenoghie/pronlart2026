@@ -3,7 +3,8 @@ import { ArtworkForm } from "@/components/admin/ArtworkForm";
 import { getArtworkById, listArtists, listMediums, listMovements } from "@/lib/data";
 import { updateArtwork } from "../../actions";
 
-export default async function EditArtworkPage({ params }: { params: { id: string } }) {
+export default async function EditArtworkPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const [artwork, artists, movements, mediums] = await Promise.all([
     getArtworkById(params.id),
     listArtists(),

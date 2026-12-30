@@ -74,7 +74,7 @@ export async function signInWithEmail(
     return { error: "Sign in succeeded but no session was returned. Try again." };
   }
 
-  cookies().set(SESSION_COOKIE, sessionToken, {
+  (await cookies()).set(SESSION_COOKIE, sessionToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -86,18 +86,18 @@ export async function signInWithEmail(
 }
 
 export async function signOut(): Promise<void> {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (token) {
     await fetch(`${baseUrl()}/sign-out`, {
       method: "POST",
       headers: { cookie: `${UPSTREAM_COOKIE_NAME}=${token}`, Origin: siteOrigin() },
     }).catch(() => undefined);
   }
-  cookies().delete(SESSION_COOKIE);
+  (await cookies()).delete(SESSION_COOKIE);
 }
 
 export async function getSession(): Promise<{ user: NeonAuthUser } | null> {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
   const res = await fetch(`${baseUrl()}/get-session`, {
